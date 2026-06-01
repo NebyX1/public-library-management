@@ -1,14 +1,10 @@
-import { QueryClientProvider } from '@tanstack/react-query';
-import { queryClient } from './api/queryClient';
-import { AppRouter } from './router/AppRouter';
-import { ThemeProvider } from './styles/ThemeProvider';
+import { AppProviders } from './app/AppProviders';
+import { AppRouter } from './routes/AppRouter';
 
 export default function App() {
   return (
-    <QueryClientProvider client={queryClient}>
-      <ThemeProvider>
-        <AppRouter />
-      </ThemeProvider>
-    </QueryClientProvider>
+    <AppProviders>
+      <AppRouter />
+    </AppProviders>
   );
 }

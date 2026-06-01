@@ -4,8 +4,20 @@ from flask_cors import CORS
 from .config import Config
 from .extensions import db, migrate, mail, jwt, limiter, login_manager, csrf
 
-# Path to the backend/public folder (one level above this package)
-_PUBLIC_DIR = os.path.join(os.path.dirname(os.path.dirname(__file__)), "public")
+# Path to backend/public (one level above this package)
+_PUBLIC_DIR = os.path.join(
+    os.path.dirname(os.path.dirname(__file__)),
+    "public",
+)
+
+
+def _json_error(message, status, errors=None):
+    return jsonify({
+        "success": False,
+        "data": None,
+        "message": message,
+        "errors": errors,
+    }), status
 
 
 def create_app(config_class=Config):
@@ -70,15 +82,18 @@ def create_app(config_class=Config):
     # JWT error handlers
     @jwt.unauthorized_loader
     def unauthorized_callback(reason):
-        return jsonify({"error": "Token requerido.", "reason": reason}), 401
+        return _json_error("Token requerido.", 401, {"reason": reason})
 
     @jwt.invalid_token_loader
     def invalid_token_callback(reason):
-        return jsonify({"error": "Token inválido.", "reason": reason}), 422
+        return _json_error("Token inválido.", 422, {"reason": reason})
 
     @jwt.expired_token_loader
     def expired_token_callback(jwt_header, jwt_payload):
-        return jsonify({"error": "Token expirado. Por favor inicia sesión de nuevo."}), 401
+        return _json_error(
+            "Token expirado. Por favor inicia sesión de nuevo.",
+            401,
+        )
 
     # Blueprints
     from .health import health_bp
@@ -118,13 +133,25 @@ def create_app(config_class=Config):
     # -----------------------------------------------------------------------
     @app.route("/favicon.svg")
     def favicon_svg():
-        return send_from_directory(_PUBLIC_DIR, "favicon.svg", mimetype="image/svg+xml")
+        return send_from_directory(
+            _PUBLIC_DIR,
+            "favicon.svg",
+            mimetype="image/svg+xml",
+        )
 
     @app.route("/favicon.ico")
     def favicon_ico():
         if os.path.exists(os.path.join(_PUBLIC_DIR, "favicon.ico")):
-            return send_from_directory(_PUBLIC_DIR, "favicon.ico", mimetype="image/x-icon")
-        return send_from_directory(_PUBLIC_DIR, "favicon.svg", mimetype="image/svg+xml")
+            return send_from_directory(
+                _PUBLIC_DIR,
+                "favicon.ico",
+                mimetype="image/x-icon",
+            )
+        return send_from_directory(
+            _PUBLIC_DIR,
+            "favicon.svg",
+            mimetype="image/svg+xml",
+        )
 
     @app.route("/")
     def index():
@@ -139,13 +166,13 @@ def create_app(config_class=Config):
     @app.errorhandler(404)
     def not_found(_error):
         if _is_api_request():
-            return jsonify({"error": "No encontrado."}), 404
+            return _json_error("No encontrado.", 404)
         return render_template("errors/not_found.html"), 404
 
     @app.errorhandler(403)
     def forbidden(_error):
         if _is_api_request():
-            return jsonify({"error": "Acceso denegado."}), 403
+            return _json_error("Acceso denegado.", 403)
         return render_template("errors/not_found.html"), 404
 
     return app

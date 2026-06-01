@@ -5,6 +5,6 @@ auth_public_bp = Blueprint('auth_public', __name__)
 
 from . import (  # noqa: F401,E402
     auth,
-    books,
-    users,
+    public,
+    admin,
 )

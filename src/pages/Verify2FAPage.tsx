@@ -17,7 +17,7 @@ import {
   MessageBarBody,
 } from '@fluentui/react-components';
 import { ShieldKeyholeRegular } from '@fluentui/react-icons';
-import { authApi } from '../api/auth';
+import { authService } from '../services/authService';
 import { useAuthStore } from '../store/authStore';
 import axios from 'axios';
 
@@ -84,7 +84,7 @@ export function Verify2FAPage() {
   const { pendingToken, setToken, token } = useAuthStore();
 
   useEffect(() => {
-    if (token) { navigate('/catalog', { replace: true }); return; }
+    if (token) { navigate('/admin/dashboard', { replace: true }); return; }
     if (!pendingToken) navigate('/login', { replace: true });
   }, [pendingToken, token, navigate]);
 
@@ -99,16 +99,16 @@ export function Verify2FAPage() {
 
   const mutation = useMutation({
     mutationFn: ({ code }: VerifyFormValues) =>
-      authApi.verify2FA(code, pendingToken!),
+      authService.verify2FA(code, pendingToken!),
     onSuccess: (res) => {
       setToken(res.access_token, res.user);
-      navigate('/catalog', { replace: true });
+      navigate('/admin/dashboard', { replace: true });
     },
   });
 
   const errorMsg = mutation.error
     ? axios.isAxiosError(mutation.error)
-      ? mutation.error.response?.data?.error ?? 'Código inválido'
+      ? mutation.error.response?.data?.message ?? mutation.error.response?.data?.error ?? 'Código inválido'
       : 'Error inesperado'
     : null;
 

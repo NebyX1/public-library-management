@@ -17,7 +17,7 @@ import {
   MessageBarBody,
 } from '@fluentui/react-components';
 import { BookRegular, MailRegular, LockClosedRegular } from '@fluentui/react-icons';
-import { authApi } from '../api/auth';
+import { authService } from '../services/authService';
 import { useAuthStore } from '../store/authStore';
 import type { LoginRequest } from '../types';
 import { MathCaptcha } from '../components/ui/MathCaptcha';
@@ -80,9 +80,9 @@ export function LoginPage() {
   const [captchaValid, setCaptchaValid] = useState(false);
   const [captchaSubmitted, setCaptchaSubmitted] = useState(false);
 
-  // Si ya está autenticado, redirigir al catálogo
+  // Si ya está autenticado, redirigir al panel
   useEffect(() => {
-    if (token) navigate('/catalog', { replace: true });
+    if (token) navigate('/admin/dashboard', { replace: true });
   }, [token, navigate]);
 
   const {
@@ -92,10 +92,17 @@ export function LoginPage() {
   } = useForm<LoginFormValues>({ resolver: zodResolver(loginSchema) });
 
   const mutation = useMutation({
-    mutationFn: (data: LoginRequest) => authApi.login(data),
+    mutationFn: (data: LoginRequest) => authService.login(data),
     onSuccess: (res) => {
-      setPendingToken(res.pending_token);
-      navigate('/verify-2fa');
+      if (res.requires_2fa && res.pending_token) {
+        setPendingToken(res.pending_token);
+        navigate('/verify-2fa');
+        return;
+      }
+      if (res.access_token && res.user) {
+        useAuthStore.getState().setToken(res.access_token, res.user);
+        navigate('/admin/dashboard');
+      }
     },
   });
 
@@ -107,7 +114,7 @@ export function LoginPage() {
 
   const errorMsg = mutation.error
     ? axios.isAxiosError(mutation.error)
-      ? mutation.error.response?.data?.error ?? 'Error de conexión'
+      ? mutation.error.response?.data?.message ?? mutation.error.response?.data?.error ?? 'Error de conexión'
       : 'Error inesperado'
     : null;
 
@@ -126,13 +133,10 @@ export function LoginPage() {
             </div>
             <div>
               <Text weight="bold" size={500} block>
-                Biblioteca Municipal
+                Biblioteca Casa de la Cultura de Minas
               </Text>
               <Text className={styles.subtitle} block>
-                Casa de la Cultura de Lavalleja
-              </Text>
-              <Text className={styles.subtitle} block style={{ marginTop: '4px' }}>
-                CRUD de Ejemplo del Boilerplate de IDL
+                Panel de funcionarios · Intendencia Departamental de Lavalleja
               </Text>
             </div>
           </div>

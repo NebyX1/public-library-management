@@ -6,24 +6,24 @@ import {
   createLightTheme,
 } from '@fluentui/react-components';
 
-// Paleta de marca – violeta/bordó (identidad IDL / Cultura Lavalleja)
+// Paleta institucional: verde profundo, petróleo y acentos cálidos.
 const idlBrand: BrandVariants = {
-  10: '#030108',
-  20: '#160B2E',
-  30: '#241350',
-  40: '#2F196F',
-  50: '#3A2190',
-  60: '#462BB0',
-  70: '#5437C8',
-  80: '#6346DB',
-  90: '#7358EC',
-  100: '#856CF6',
-  110: '#9882FF',
-  120: '#AB98FF',
-  130: '#BDAEFF',
-  140: '#CFC5FF',
-  150: '#E0DBFF',
-  160: '#F0EDFF',
+  10: '#071310',
+  20: '#0B211C',
+  30: '#10342C',
+  40: '#16473C',
+  50: '#1C5C4E',
+  60: '#23715F',
+  70: '#2F8671',
+  80: '#3D9B84',
+  90: '#53AF97',
+  100: '#6AC3AA',
+  110: '#82D3BC',
+  120: '#9BE1CE',
+  130: '#B6EDDD',
+  140: '#D0F5EA',
+  150: '#E5FAF3',
+  160: '#F4FDFA',
 };
 
 export const idlLightTheme = createLightTheme(idlBrand);

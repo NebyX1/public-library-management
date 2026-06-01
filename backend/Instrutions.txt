@@ -1,20 +1,25 @@
-Crear entorno virtual:
-    > py -m venv venv
+Instrucciones rapidas del backend
 
-Para activar el entorno virtual (desde la carpeta backend):
-    > venv\Scripts\Activate.ps1
+1. Crear entorno virtual desde la raiz del repo:
+   py -m venv backend\venv
 
-Para instalar dependencias:
-    > python -m pip install -r requirements.txt
+2. Instalar dependencias:
+   .\backend\venv\Scripts\python -m pip install --upgrade pip
+   .\backend\venv\Scripts\pip install -r backend\requirements.txt
 
-Para ejecutar migraciones:
-    (crear primero la base de datos y actualizar el env con nombre de la base de datos)
-    > flask db init
-    > flask db migrate -m "add books table"
-    > flask db upgrade
+3. Crear archivo de entorno:
+   copy backend\.env.example backend\.env
 
-Para crear un admin:
-    > python -m flask create-admin nombre-de-admin mail-de-admin contraseña-de-admin true/false-super-admin
+4. Aplicar migraciones y cargar datos demo:
+   cd backend
+   $env:FLASK_APP = 'wsgi.py'
+   .\venv\Scripts\flask db upgrade
+   .\venv\Scripts\flask seed-demo
 
-Para iniciar la app:
-    > python wsgi.py
+5. Iniciar API:
+   .\venv\Scripts\flask run --host 0.0.0.0 --port 5000
+
+Credenciales demo:
+   admin@biblioteca.uy / Admin1234!
+
+La gestion bibliotecaria se realiza desde el frontend React en /admin.

@@ -17,14 +17,21 @@ from flask_jwt_extended import (
 )
 
 from . import api_bp, auth_public_bp
-from ..extensions import db
+from .helpers import api_error, api_response
+from ..extensions import db, limiter
 from ..models import User, TwoFactorCode, ActivityLog
 from ..services.email_service import send_2fa_email
 
-# ─── helpers ──────────────────────────────────────────────────────────────────
+# Helpers
 
 
-def _log(action: str, user_id=None, entity_type=None, entity_id=None, details=None):
+def _log(
+    action: str,
+    user_id=None,
+    entity_type=None,
+    entity_id=None,
+    details=None,
+):
     import json as _json
     detail_str = None
     if details or entity_type:
@@ -46,18 +53,19 @@ def _log(action: str, user_id=None, entity_type=None, entity_id=None, details=No
 
 
 def _bad(msg: str, code: int = 400):
-    return {"error": msg}, code
+    return api_error(msg, code)
 
 
 def _ok(data: dict, code: int = 200):
-    return data, code
+    return api_response(data, status=code)
 
 
-# ─── routes ───────────────────────────────────────────────────────────────────
+# Routes
 
 
 @auth_public_bp.route('/auth/login', methods=['POST'], strict_slashes=False)
 @api_bp.route('/auth/login', methods=['POST'], strict_slashes=False)
+@limiter.limit('10 per minute')
 def login():
     """Step 1 – validate credentials, send 2FA code."""
     body = request.get_json(silent=True) or {}
@@ -67,35 +75,61 @@ def login():
     if not email or not password:
         return _bad("Email y contraseña son requeridos.")
 
-    user: User | None = User.query.filter_by(email=email, is_active=True).first()
+    user: User | None = User.query.filter_by(
+        email=email,
+        is_active=True,
+    ).first()
     if not user or not user.check_password(password):
         return _bad("Credenciales incorrectas.", 401)
 
-    # Invalidate previous unused codes
-    TwoFactorCode.query.filter_by(user_id=user.id).filter(
-        TwoFactorCode.consumed_at.is_(None)
-    ).delete(synchronize_session=False)
+    if current_app.config.get('AUTH_2FA_ENABLED'):
+        # Invalidate previous unused codes
+        TwoFactorCode.query.filter_by(user_id=user.id).filter(
+            TwoFactorCode.consumed_at.is_(None)
+        ).delete(synchronize_session=False)
 
-    code_entry = TwoFactorCode.generate(user)
-    db.session.commit()
+        code_entry = TwoFactorCode.generate(user)
+        db.session.commit()
 
-    try:
-        send_2fa_email(user.email, user.name, code_entry.code, current_app._get_current_object())
-    except Exception as exc:
-        current_app.logger.error(f"2FA email failed for {email}: {exc}")
-        # Don't reveal email errors to client
+        try:
+            send_2fa_email(
+                user.email,
+                user.name,
+                code_entry.code,
+                current_app._get_current_object(),
+            )
+        except Exception as exc:
+            current_app.logger.error(f"2FA email failed for {email}: {exc}")
+            # Don't reveal email errors to client
 
-    # Short-lived "pending" token used in step 2
-    pending_token = create_access_token(
+        pending_token = create_access_token(
+            identity=str(user.id),
+            additional_claims={"type": "2fa_pending"},
+            expires_delta=__import__("datetime").timedelta(minutes=10),
+        )
+
+        _log("login_step1", user.id, "user", user.id, {"email": email})
+        db.session.commit()
+        return _ok({"requires_2fa": True, "pending_token": pending_token})
+
+    user.last_login = datetime.now(timezone.utc)
+    access_token = create_access_token(
         identity=str(user.id),
-        additional_claims={"type": "2fa_pending"},
-        expires_delta=__import__("datetime").timedelta(minutes=10),
+        additional_claims={"type": "access", "role": user.role},
     )
-
-    _log("login_step1", user.id, "user", user.id, {"email": email})
+    _log(
+        "login_success",
+        user.id,
+        "user",
+        user.id,
+        {"email": email, "mode": "password"},
+    )
     db.session.commit()
-
-    return _ok({"requires_2fa": True, "pending_token": pending_token})
+    return _ok({
+        "requires_2fa": False,
+        "access_token": access_token,
+        "user": user.to_dict(),
+    })
 
 
 @auth_public_bp.route(
@@ -171,6 +205,23 @@ def logout():
         _log("logout", user_id, "user", user_id)
         db.session.commit()
     return _ok({"message": "Sesión cerrada."})
+
+
+@auth_public_bp.route('/auth/refresh', methods=['POST'], strict_slashes=False)
+@api_bp.route('/auth/refresh', methods=['POST'], strict_slashes=False)
+@jwt_required()
+def refresh():
+    claims = get_jwt()
+    if claims.get("type") != "access":
+        return _bad("Token inválido.", 403)
+    user = User.query.get(int(get_jwt_identity()))
+    if not user or not user.is_active:
+        return _bad("Usuario no encontrado.", 404)
+    token = create_access_token(
+        identity=str(user.id),
+        additional_claims={"type": "access", "role": user.role},
+    )
+    return _ok({"access_token": token, "user": user.to_dict()})
 
 
 @auth_public_bp.route(

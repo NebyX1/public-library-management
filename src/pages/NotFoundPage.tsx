@@ -42,7 +42,7 @@ export function NotFoundPage() {
         <Text style={{ color: tokens.colorNeutralForeground3 }}>
           La página que buscás no existe o fue movida.
         </Text>
-        <Button appearance="primary" onClick={() => navigate('/catalog')}>
+        <Button appearance="primary" onClick={() => navigate('/catalogo')}>
           Volver al catálogo
         </Button>
       </motion.div>

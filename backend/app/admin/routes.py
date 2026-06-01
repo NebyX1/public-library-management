@@ -1,20 +1,4 @@
-"""
-IDL Boilerplate – Flask HTML Admin Panel
-Routes at /admin/...
-
-Auth flow:
-  GET/POST /admin/login    – email + password + math captcha → sends 2FA code
-  GET/POST /admin/2fa      – verify 6-digit code → Flask-Login session
-  GET      /admin/logout   – clear session
-
-Protected routes (login_required + admin/super_admin role):
-  GET      /admin/              → /admin/dashboard
-  GET      /admin/dashboard     – KPI cards + recent activity
-  GET/POST /admin/users         – list + create user
-  GET/POST /admin/users/<id>/edit   – edit user
-  POST     /admin/users/<id>/toggle  – toggle is_active
-  GET      /admin/logs          – activity log (super_admin only)
-"""
+"""Legacy Flask HTML admin panel kept for auth/user compatibility."""
 import random
 from datetime import datetime, timezone
 from functools import wraps
@@ -30,22 +14,18 @@ from flask import (
     abort,
 )
 from flask_login import login_user, logout_user, login_required, current_user
-from sqlalchemy import or_
-
 from . import admin_bp
 from .forms import (
     AdminLoginForm,
     TwoFAForm,
     CreateUserForm,
     EditUserForm,
-    CreateBookForm,
-    EditBookForm,
 )
 from ..extensions import db
-from ..models import User, TwoFactorCode, ActivityLog, Book
+from ..models import User, TwoFactorCode, ActivityLog, Book, BookCopy
 from ..services.email_service import send_2fa_email
 
-# ─── helpers ──────────────────────────────────────────────────────────────────
+# Helpers
 
 
 def _require_admin_role(f):
@@ -62,16 +42,25 @@ def _require_super_admin(f):
     """Decorator: allow only super_admin users."""
     @wraps(f)
     def decorated(*args, **kwargs):
-        if not current_user.is_authenticated or not current_user.is_super_admin:
+        is_allowed = (
+            current_user.is_authenticated
+            and current_user.is_super_admin
+        )
+        if not is_allowed:
             abort(403)
         return f(*args, **kwargs)
     return decorated
 
 
 def _log_admin(action: str, details: str | None = None):
+    username = (
+        current_user.name
+        if current_user.is_authenticated
+        else "SISTEMA"
+    )
     log = ActivityLog(
         user_id=current_user.id if current_user.is_authenticated else None,
-        username=current_user.name if current_user.is_authenticated else "SISTEMA",
+        username=username,
         action=f"admin:{action}",
         details=details,
         ip_address=request.remote_addr,
@@ -80,7 +69,7 @@ def _log_admin(action: str, details: str | None = None):
     db.session.add(log)
 
 
-# ─── login ────────────────────────────────────────────────────────────────────
+# Login
 
 
 @admin_bp.route("/login", methods=["GET", "POST"])
@@ -102,8 +91,11 @@ def login():
             a, b = random.randint(1, 20), random.randint(1, 20)
             session["captcha_answer"] = a + b
             session["captcha_question"] = f"{a} + {b} = ?"
-            return render_template("login.html", form=form,
-                                   captcha_question=session["captcha_question"])
+            return render_template(
+                "login.html",
+                form=form,
+                captcha_question=session["captcha_question"],
+            )
 
         user: User | None = User.query.filter_by(
             email=form.email.data.strip().lower(), is_active=True
@@ -114,13 +106,28 @@ def login():
             a, b = random.randint(1, 20), random.randint(1, 20)
             session["captcha_answer"] = a + b
             session["captcha_question"] = f"{a} + {b} = ?"
-            return render_template("login.html", form=form,
-                                   captcha_question=session["captcha_question"])
+            return render_template(
+                "login.html",
+                form=form,
+                captcha_question=session["captcha_question"],
+            )
 
         if not user.is_admin:
             flash("No tienes permisos de administrador.", "error")
-            return render_template("login.html", form=form,
-                                   captcha_question=session["captcha_question"])
+            return render_template(
+                "login.html",
+                form=form,
+                captcha_question=session["captcha_question"],
+            )
+
+        if not current_app.config.get('AUTH_2FA_ENABLED'):
+            user.last_login = datetime.now(timezone.utc)
+            login_user(user, remember=False)
+            session.pop("captcha_answer", None)
+            session.pop("captcha_question", None)
+            _log_admin("login_success")
+            db.session.commit()
+            return redirect(url_for("admin.dashboard"))
 
         # Invalidate old pending codes, generate new
         TwoFactorCode.query.filter_by(user_id=user.id).filter(
@@ -133,7 +140,11 @@ def login():
             send_2fa_email(user.email, user.name, code_entry.code,
                            current_app._get_current_object())
         except Exception as exc:
-            current_app.logger.error(f"Admin 2FA email error for {user.email}: {exc}")
+            current_app.logger.error(
+                "Admin 2FA email error for %s: %s",
+                user.email,
+                exc,
+            )
 
         session["admin_pending_user_id"] = user.id
         session.pop("captcha_answer", None)
@@ -147,7 +158,7 @@ def login():
     )
 
 
-# ─── 2FA verification ─────────────────────────────────────────────────────────
+# 2FA verification
 
 
 @admin_bp.route("/2fa", methods=["GET", "POST"])
@@ -184,7 +195,7 @@ def verify_2fa():
     return render_template("verify_2fa.html", form=form)
 
 
-# ─── logout ───────────────────────────────────────────────────────────────────
+# Logout
 
 
 @admin_bp.route("/logout")
@@ -197,7 +208,7 @@ def logout():
     return redirect(url_for("admin.login"))
 
 
-# ─── dashboard ────────────────────────────────────────────────────────────────
+# Dashboard
 
 
 @admin_bp.route("/")
@@ -207,7 +218,9 @@ def logout():
 def dashboard():
     total_users = User.query.filter_by(is_active=True).count()
     total_books = Book.query.count()
-    available_books = Book.query.filter(Book.available_copies > 0).count()
+    available_books = Book.query.filter(
+        Book.copies.any(BookCopy.availability_status == 'disponible')
+    ).count()
 
     recent_logs = (
         ActivityLog.query
@@ -225,7 +238,7 @@ def dashboard():
     )
 
 
-# ─── users ────────────────────────────────────────────────────────────────────
+# Users
 
 
 @admin_bp.route("/users", methods=["GET", "POST"])
@@ -245,7 +258,10 @@ def users():
             )
             new_user.set_password(form.password.data)
             db.session.add(new_user)
-            _log_admin("create_user", f"email={new_user.email} role={new_user.role}")
+            _log_admin(
+                "create_user",
+                f"email={new_user.email} role={new_user.role}",
+            )
             db.session.commit()
             flash(f"Usuario «{new_user.name}» creado exitosamente.", "success")
             return redirect(url_for("admin.users"))
@@ -281,7 +297,10 @@ def edit_user(user_id: int):
         user.name = form.name.data.strip()
         user.role = form.role.data
 
-        _log_admin("edit_user", f"user_id={user.id} name={user.name} role={user.role}")
+        _log_admin(
+            "edit_user",
+            f"user_id={user.id} name={user.name} role={user.role}",
+        )
         db.session.commit()
         flash(f"Usuario «{user.name}» actualizado.", "success")
         return redirect(url_for("admin.users"))
@@ -311,7 +330,7 @@ def toggle_user(user_id: int):
     return redirect(url_for("admin.users"))
 
 
-# ─── logs ─────────────────────────────────────────────────────────────────────
+# Logs
 
 
 @admin_bp.route("/logs")
@@ -345,94 +364,31 @@ def logs():
     )
 
 
-# ─── books ────────────────────────────────────────────────────────────────────
+# Books
 
 
 @admin_bp.route("/books", methods=["GET", "POST"])
 @login_required
 @_require_admin_role
 def books():
-    form = CreateBookForm()
-
-    if form.validate_on_submit():
-        isbn = (form.isbn.data or "").strip() or None
-        if isbn and Book.query.filter_by(isbn=isbn).first():
-            flash("Ya existe un libro con ese ISBN.", "error")
-        else:
-            book = Book(
-                title=form.title.data.strip(),
-                author=form.author.data.strip(),
-                isbn=isbn,
-                genre=(form.genre.data or "").strip() or None,
-                year=form.year.data or None,
-                publisher=(form.publisher.data or "").strip() or None,
-                total_copies=form.total_copies.data,
-                available_copies=form.total_copies.data,
-                description=(form.description.data or "").strip() or None,
-                location=(form.location.data or "").strip() or None,
-            )
-            db.session.add(book)
-            _log_admin("create_book", f"title={book.title}")
-            db.session.commit()
-            flash(f"Libro «{book.title}» creado exitosamente.", "success")
-            return redirect(url_for("admin.books"))
-
-    page = request.args.get("page", 1, type=int)
-    search = request.args.get("search", "").strip()
-    query = Book.query
-    if search:
-        like = f"%{search}%"
-        query = query.filter(
-            or_(
-                Book.title.ilike(like),
-                Book.author.ilike(like),
-                Book.isbn.ilike(like),
-            )
-        )
-    pagination = query.order_by(Book.title.asc()).paginate(
-        page=page, per_page=20, error_out=False
+    flash(
+        "La gestión de catálogo fue migrada al panel React en /admin/libros.",
+        "info",
     )
-
-    return render_template(
-        "admin/books.html",
-        books=pagination.items,
-        pagination=pagination,
-        form=form,
-        search=search,
-    )
+    return redirect(url_for("admin.dashboard"))
 
 
 @admin_bp.route("/books/<int:book_id>/edit", methods=["GET", "POST"])
 @login_required
 @_require_admin_role
 def edit_book(book_id: int):
-    book: Book = Book.query.get_or_404(book_id)
-    form = EditBookForm(obj=book)
-
-    if form.validate_on_submit():
-        isbn = (form.isbn.data or "").strip() or None
-        existing = Book.query.filter_by(isbn=isbn).first() if isbn else None
-        if existing and existing.id != book.id:
-            flash("Ya existe un libro con ese ISBN.", "error")
-        elif form.available_copies.data > form.total_copies.data:
-            flash("Los ejemplares disponibles no pueden superar el total.", "error")
-        else:
-            book.title = form.title.data.strip()
-            book.author = form.author.data.strip()
-            book.isbn = isbn
-            book.genre = (form.genre.data or "").strip() or None
-            book.year = form.year.data or None
-            book.publisher = (form.publisher.data or "").strip() or None
-            book.total_copies = form.total_copies.data
-            book.available_copies = form.available_copies.data
-            book.description = (form.description.data or "").strip() or None
-            book.location = (form.location.data or "").strip() or None
-            _log_admin("edit_book", f"book_id={book.id} title={book.title}")
-            db.session.commit()
-            flash(f"Libro «{book.title}» actualizado.", "success")
-            return redirect(url_for("admin.books"))
-
-    return render_template("admin/edit_book.html", form=form, book=book)
+    Book.query.get_or_404(book_id)
+    flash(
+        "La edición de libros se realiza desde el panel React en "
+        "/admin/libros.",
+        "info",
+    )
+    return redirect(url_for("admin.dashboard"))
 
 
 @admin_bp.route("/books/<int:book_id>/delete", methods=["POST"])
@@ -440,9 +396,8 @@ def edit_book(book_id: int):
 @_require_admin_role
 def delete_book(book_id: int):
     book: Book = Book.query.get_or_404(book_id)
-    title = book.title
-    _log_admin("delete_book", f"book_id={book.id} title={title}")
-    db.session.delete(book)
+    book.is_public = False
+    _log_admin("deactivate_book", f"book_id={book.id} title={book.title}")
     db.session.commit()
-    flash(f"Libro «{title}» eliminado.", "success")
-    return redirect(url_for("admin.books"))
+    flash(f"Libro «{book.title}» desactivado del catálogo público.", "success")
+    return redirect(url_for("admin.dashboard"))

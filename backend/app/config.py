@@ -9,9 +9,7 @@ _DOTENV_PATH = _BASE_DIR / '.env'
 # Load backend/.env when present without overriding injected env vars.
 load_dotenv(_DOTENV_PATH, override=False)
 
-# ─────────────────────────────────────────────────────────────────────────────
-# Boilerplate IDL – Base Flask + React
-# ─────────────────────────────────────────────────────────────────────────────
+# Biblioteca publica Casa de la Cultura de Minas - Flask + React
 
 
 def _as_bool(value: str | None, default: bool = False) -> bool:
@@ -51,7 +49,7 @@ class Config:
     ENV_NAME = (os.environ.get('FLASK_ENV') or 'production').strip().lower()
     SECRET_KEY = (
         os.environ.get('SECRET_KEY')
-        or 'change-me-in-production-please'
+        or 'change-me-in-production-please-32-bytes-minimum'
     )
     SQLALCHEMY_DATABASE_URI = (
         os.environ.get('DATABASE_URL')
@@ -66,6 +64,10 @@ class Config:
     JWT_TOKEN_LOCATION = ['headers']
     JWT_HEADER_NAME = 'Authorization'
     JWT_HEADER_TYPE = 'Bearer'
+    AUTH_2FA_ENABLED = _as_bool(
+        os.environ.get('AUTH_2FA_ENABLED'),
+        default=False,
+    )
 
     # Mail
     MAIL_SERVER = os.environ.get('MAIL_SERVER', 'localhost')
@@ -80,7 +82,10 @@ class Config:
     )
 
     # App identity
-    APP_NAME = os.environ.get('APP_NAME', 'IDL Boilerplate')
+    APP_NAME = os.environ.get(
+        'APP_NAME',
+        'Biblioteca Casa de la Cultura de Minas',
+    )
     FRONTEND_URL = _normalize_origin(
         os.environ.get('FRONTEND_URL')
     )
@@ -97,15 +102,15 @@ class Config:
     )
     PERMANENT_SESSION_LIFETIME = 3600  # 1 hour admin session
 
-    # Redis (optional – for rate limiting)
+    # Redis (optional - for rate limiting)
     REDIS_URL = os.environ.get('REDIS_URL') or 'memory://'
     RATELIMIT_STORAGE_URI = (
         os.environ.get('RATELIMIT_STORAGE_URI')
         or REDIS_URL
     )
 
-    # CORS – origins loaded exclusively from env vars; no hardcoded fallback.
-    # CORS validates the request *origin*, not the backend path.
+    # CORS origins are loaded from env vars. No hardcoded fallback.
+    # CORS validates the request origin, not the backend path.
     # Flask-CORS is initialized globally so every endpoint is covered.
     CORS_ORIGINS_RAW = os.environ.get('CORS_ORIGINS')
     _frontend_fallback = (FRONTEND_URL,) if FRONTEND_URL else ()
@@ -126,4 +131,3 @@ class Config:
         'OPTIONS',
     )
     CORS_SUPPORTS_CREDENTIALS = True
-

@@ -1,12 +1,12 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
-import type { User } from '../types';
+import type { AdminUser } from '../types';
 
 interface AuthState {
   token: string | null;
   pendingToken: string | null;
-  user: User | null;
-  setToken: (token: string, user: User) => void;
+  user: AdminUser | null;
+  setToken: (token: string, user: AdminUser) => void;
   setPendingToken: (token: string) => void;
   logout: () => void;
 }
@@ -18,14 +18,11 @@ export const useAuthStore = create<AuthState>()(
       pendingToken: null,
       user: null,
 
-      setToken: (token, user) =>
-        set({ token, user, pendingToken: null }),
+      setToken: (token, user) => set({ token, user, pendingToken: null }),
 
-      setPendingToken: (token) =>
-        set({ pendingToken: token }),
+      setPendingToken: (token) => set({ pendingToken: token }),
 
-      logout: () =>
-        set({ token: null, pendingToken: null, user: null }),
+      logout: () => set({ token: null, pendingToken: null, user: null }),
     }),
     {
       name: 'auth-storage',
