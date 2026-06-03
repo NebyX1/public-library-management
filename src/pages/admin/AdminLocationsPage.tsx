@@ -65,7 +65,15 @@ export function AdminLocationsPage() {
 
   return (
     <>
-      <div className="admin-page-header"><div><h1>Ubicaciones</h1><p>Sedes, salas, sectores, estanterías y puntos geográficos para mapa público.</p></div></div>
+      <header className="admin-page-header">
+        <div>
+          <span className="section-heading__kicker" style={{ color: 'var(--accent-orange)' }}>
+            Red territorial
+          </span>
+          <h1 style={{ marginTop: 4 }}>Ubicaciones</h1>
+          <p>Sedes, salas, sectores, estanterías y puntos geográficos para mapa público.</p>
+        </div>
+      </header>
       <form className="form-card form-grid" onSubmit={handleSubmit((values) => saveMutation.mutate(values))}>
         <div className="full"><h2>{editing ? 'Editar ubicación' : 'Crear ubicación'}</h2></div>
         <Field label="Nombre"><Input {...register('name')} /></Field>
@@ -82,10 +90,10 @@ export function AdminLocationsPage() {
         <div className="full"><LibraryMap locations={preview} selectable onSelectCoordinates={({ latitude: lat, longitude: lng }) => { setValue('latitude', lat.toFixed(7)); setValue('longitude', lng.toFixed(7)); }} height={300} /></div>
         <div className="full" style={{ display: 'flex', gap: 8 }}><Button appearance="primary" type="submit" icon={<AddRegular />}>{editing ? 'Guardar cambios' : 'Crear ubicación'}</Button>{editing ? <Button type="button" onClick={() => setEditing(null)}>Cancelar</Button> : null}</div>
       </form>
-      <section className="panel-card" style={{ marginTop: 24 }}>
-        <h2 style={{ marginBottom: 12 }}>Ubicaciones registradas</h2>
+      <section className="card" style={{ marginTop: 24, border: '1px solid var(--bk-hairline)', background: 'var(--bk-surface)' }}>
+        <h2 style={{ fontSize: 22, marginBottom: 12 }}>Ubicaciones registradas</h2>
         {locationsQuery.isLoading ? <LoadingState /> : locationsQuery.isError ? <ErrorState onRetry={() => locationsQuery.refetch()} /> : <DataTable items={locationsQuery.data ?? []} getRowKey={(location) => location.id} columns={[
-          { key: 'name', header: 'Nombre', render: (location) => <><strong>{location.name}</strong><p>{location.type}</p></> },
+          { key: 'name', header: 'Nombre', render: (location) => <><strong>{location.name}</strong><p style={{ color: 'var(--bk-text-3)', fontSize: 12, marginTop: 4 }}>{location.type}</p></> },
           { key: 'address', header: 'Dirección', render: (location) => location.address ?? '-' },
           { key: 'coords', header: 'Coordenadas', render: (location) => location.latitude != null ? `${location.latitude}, ${location.longitude}` : '-' },
           { key: 'copies', header: 'Disponibles', render: (location) => location.available_copies_count ?? 0 },

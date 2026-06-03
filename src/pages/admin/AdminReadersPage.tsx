@@ -33,7 +33,15 @@ export function AdminReadersPage() {
 
   return (
     <>
-      <div className="admin-page-header"><div><h1>Lectores</h1><p>Registro de personas habilitadas para solicitar préstamos y reservas.</p></div></div>
+      <header className="admin-page-header">
+        <div>
+          <span className="section-heading__kicker" style={{ color: 'var(--accent-cyan)' }}>
+            Personas
+          </span>
+          <h1 style={{ marginTop: 4 }}>Lectores</h1>
+          <p>Registro de personas habilitadas para solicitar préstamos y reservas.</p>
+        </div>
+      </header>
       <form className="form-card form-grid" onSubmit={handleSubmit((values) => saveMutation.mutate(values))}>
         <div className="full"><h2>{editing ? 'Editar lector' : 'Alta de lector'}</h2></div>
         <Field label="Nombre" validationMessage={errors.first_name?.message} validationState={errors.first_name ? 'error' : 'none'}><Input {...register('first_name')} /></Field>
@@ -46,10 +54,13 @@ export function AdminReadersPage() {
         <Field className="full" label="Observaciones administrativas"><Textarea rows={3} {...register('notes')} /></Field>
         <div className="full" style={{ display: 'flex', gap: 8 }}><Button appearance="primary" type="submit" icon={<AddRegular />}>{editing ? 'Guardar cambios' : 'Crear lector'}</Button>{editing ? <Button type="button" onClick={() => setEditing(null)}>Cancelar</Button> : null}</div>
       </form>
-      <section className="panel-card" style={{ marginTop: 24 }}>
-        <div className="admin-page-header"><h2>Lectores registrados</h2><Input placeholder="Buscar lector" value={search} onChange={(_, data) => setSearch(data.value)} /></div>
+      <section className="card" style={{ marginTop: 24, border: '1px solid var(--bk-hairline)', background: 'var(--bk-surface)' }}>
+        <header className="admin-page-header">
+          <h2 style={{ fontSize: 22 }}>Lectores registrados</h2>
+          <Input placeholder="Buscar lector" value={search} onChange={(_, data) => setSearch(data.value)} />
+        </header>
         {readersQuery.isLoading ? <LoadingState /> : readersQuery.isError ? <ErrorState onRetry={() => readersQuery.refetch()} /> : <DataTable items={readersQuery.data?.items ?? []} getRowKey={(reader) => reader.id} columns={[
-          { key: 'name', header: 'Lector', render: (reader) => <><strong>{reader.full_name}</strong><p>{reader.document}</p></> },
+          { key: 'name', header: 'Lector', render: (reader) => <><strong>{reader.full_name}</strong><p style={{ color: 'var(--bk-text-3)', fontSize: 12, marginTop: 4 }}>{reader.document}</p></> },
           { key: 'email', header: 'Email', render: (reader) => reader.email },
           { key: 'locality', header: 'Localidad', render: (reader) => reader.locality ?? '-' },
           { key: 'status', header: 'Estado', render: (reader) => <AvailabilityBadge status={reader.status} /> },

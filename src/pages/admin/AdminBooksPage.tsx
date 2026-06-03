@@ -66,7 +66,15 @@ export function AdminBooksPage() {
 
   return (
     <>
-      <div className="admin-page-header"><div><h1>Libros</h1><p>Catalogación general de obras, autores, categorías y visibilidad pública.</p></div></div>
+      <header className="admin-page-header">
+        <div>
+          <span className="section-heading__kicker" style={{ color: 'var(--accent-lime)' }}>
+            Catálogo
+          </span>
+          <h1 style={{ marginTop: 4 }}>Libros</h1>
+          <p>Catalogación general de obras, autores, categorías y visibilidad pública.</p>
+        </div>
+      </header>
       <form className="form-card form-grid" onSubmit={handleSubmit((values) => saveMutation.mutate(values))}>
         <div className="full"><h2>{editing ? 'Editar libro' : 'Crear libro'}</h2></div>
         <Field className="full" label="Título" validationMessage={errors.title?.message} validationState={errors.title ? 'error' : 'none'}><Input {...register('title')} /></Field>
@@ -84,10 +92,13 @@ export function AdminBooksPage() {
           {editing ? <Button type="button" appearance="secondary" onClick={() => setEditing(null)}>Cancelar edición</Button> : null}
         </div>
       </form>
-      <section className="panel-card" style={{ marginTop: 24 }}>
-        <div className="admin-page-header"><h2>Catálogo administrativo</h2><Input placeholder="Buscar libros" value={search} onChange={(_, data) => setSearch(data.value)} /></div>
+      <section className="card" style={{ marginTop: 24, border: '1px solid var(--bk-hairline)', background: 'var(--bk-surface)' }}>
+        <header className="admin-page-header">
+          <h2 style={{ fontSize: 22 }}>Catálogo administrativo</h2>
+          <Input placeholder="Buscar libros" value={search} onChange={(_, data) => setSearch(data.value)} />
+        </header>
         {booksQuery.isLoading ? <LoadingState /> : booksQuery.isError ? <ErrorState onRetry={() => booksQuery.refetch()} /> : <DataTable items={booksQuery.data?.items ?? []} getRowKey={(book) => book.id} columns={[
-          { key: 'title', header: 'Libro', render: (book) => <><strong>{book.title}</strong><p>{book.author}</p></> },
+          { key: 'title', header: 'Libro', render: (book) => <><strong>{book.title}</strong><p style={{ color: 'var(--bk-text-3)', fontSize: 12, marginTop: 4 }}>{book.author}</p></> },
           { key: 'category', header: 'Categoría', render: (book) => book.category_name ?? '-' },
           { key: 'copies', header: 'Ejemplares', render: (book) => `${book.available_copies}/${book.total_copies}` },
           { key: 'status', header: 'Disponibilidad', render: (book) => <AvailabilityBadge status={book.is_available ? 'disponible' : 'no_disponible'} /> },

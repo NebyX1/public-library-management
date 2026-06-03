@@ -2,18 +2,44 @@ import { Link } from 'react-router-dom';
 import { Button } from '@fluentui/react-components';
 import type { CulturalEvent } from '../../types';
 import { formatDate, formatTime } from '../../lib/format';
-import { AvailabilityBadge } from '../ui/AvailabilityBadge';
+import { StatusBadge } from '../ui/StatusBadge';
+import { accentCycle } from '../../styles/theme';
 
 export function EventCard({ event }: { event: CulturalEvent }) {
+  const accent = accentCycle[event.id % accentCycle.length];
   return (
-    <article className="event-card">
-      <div className="event-card__body">
-        <div className="badge-row"><AvailabilityBadge status={event.status ?? 'proximo'} /></div>
-        <h3 style={{ marginTop: 12 }}><Link to={`/actividades/${event.id}`}>{event.title}</Link></h3>
-        <p className="event-card__meta">{formatDate(event.date)} {event.time ? `· ${formatTime(event.time)} h` : ''}</p>
-        <p>{event.description}</p>
-        <Button as="a" href={`/actividades/${event.id}`} appearance="secondary" size="small" style={{ marginTop: 14 }}>Ver actividad</Button>
+    <article
+      className="event-card"
+      style={{ ['--card-accent' as string]: accent }}
+    >
+      <span className="event-card__date">
+        {formatDate(event.date)}
+        {event.time ? ` · ${formatTime(event.time)} h` : ''}
+      </span>
+      <h3 className="event-card__title">
+        <Link to={`/actividades/${event.id}`}>{event.title}</Link>
+      </h3>
+      <p className="event-card__desc">{event.description}</p>
+      <div className="badge-row">
+        <StatusBadge status={event.status ?? 'proximo'} />
+        {event.location?.name ? (
+          <span className="badge badge--soft">{event.location.name}</span>
+        ) : null}
       </div>
+      <Button
+        as="a"
+        href={`/actividades/${event.id}`}
+        appearance="subtle"
+        size="small"
+        style={{
+          marginTop: 8,
+          borderRadius: 0,
+          border: '1px solid var(--bk-hairline-strong)',
+          alignSelf: 'flex-start',
+        }}
+      >
+        Ver actividad →
+      </Button>
     </article>
   );
 }

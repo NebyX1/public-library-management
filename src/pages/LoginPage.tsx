@@ -6,8 +6,6 @@ import { z } from 'zod';
 import { useMutation } from '@tanstack/react-query';
 import { motion } from 'framer-motion';
 import {
-  makeStyles,
-  tokens,
   Card,
   Field,
   Input,
@@ -21,6 +19,7 @@ import { authService } from '../services/authService';
 import { useAuthStore } from '../store/authStore';
 import type { LoginRequest } from '../types';
 import { MathCaptcha } from '../components/ui/MathCaptcha';
+import { libraryAccents } from '../styles/theme';
 import axios from 'axios';
 
 const loginSchema = z.object({
@@ -30,57 +29,12 @@ const loginSchema = z.object({
 
 type LoginFormValues = z.infer<typeof loginSchema>;
 
-const useStyles = makeStyles({
-  page: {
-    minHeight: '100vh',
-    display: 'flex',
-    flexDirection: 'column',
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: tokens.colorNeutralBackground2,
-    padding: '24px',
-  },
-  card: {
-    width: '100%',
-    maxWidth: '400px',
-    padding: '40px 32px',
-  },
-  header: {
-    display: 'flex',
-    flexDirection: 'column',
-    alignItems: 'center',
-    marginBottom: '32px',
-    gap: '12px',
-    textAlign: 'center',
-  },
-  iconWrapper: {
-    width: '56px',
-    height: '56px',
-    borderRadius: '14px',
-    backgroundColor: tokens.colorBrandBackground,
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  form: {
-    display: 'flex',
-    flexDirection: 'column',
-    gap: '16px',
-  },
-  subtitle: {
-    color: tokens.colorNeutralForeground3,
-    fontSize: '13px',
-  },
-});
-
 export function LoginPage() {
-  const styles = useStyles();
   const navigate = useNavigate();
   const { setPendingToken, token } = useAuthStore();
   const [captchaValid, setCaptchaValid] = useState(false);
   const [captchaSubmitted, setCaptchaSubmitted] = useState(false);
 
-  // Si ya está autenticado, redirigir al panel
   useEffect(() => {
     if (token) navigate('/admin/dashboard', { replace: true });
   }, [token, navigate]);
@@ -119,35 +73,144 @@ export function LoginPage() {
     : null;
 
   return (
-    <div className={styles.page}>
+    <div
+      style={{
+        minHeight: '100vh',
+        display: 'grid',
+        placeItems: 'center',
+        background: 'var(--bk-ink)',
+        position: 'relative',
+        overflow: 'hidden',
+        padding: 24,
+      }}
+    >
+      <div
+        aria-hidden
+        style={{
+          position: 'absolute',
+          inset: 0,
+          backgroundImage:
+            'linear-gradient(to right, var(--bk-hairline-soft) 1px, transparent 1px), linear-gradient(to bottom, var(--bk-hairline-soft) 1px, transparent 1px)',
+          backgroundSize: '64px 64px',
+          maskImage: 'radial-gradient(ellipse 60% 60% at 50% 50%, #000, transparent 80%)',
+          WebkitMaskImage: 'radial-gradient(ellipse 60% 60% at 50% 50%, #000, transparent 80%)',
+        }}
+      />
+      <div
+        aria-hidden
+        style={{
+          position: 'absolute',
+          inset: 0,
+          background:
+            'radial-gradient(800px 400px at 20% 30%, rgba(198, 255, 61, 0.08), transparent 60%), radial-gradient(700px 400px at 80% 70%, rgba(0, 224, 255, 0.06), transparent 60%)',
+        }}
+      />
+
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.35, ease: 'easeOut' }}
-        style={{ width: '100%', maxWidth: '400px' }}
+        transition={{ duration: 0.4, ease: 'easeOut' }}
+        style={{ width: '100%', maxWidth: 440, position: 'relative', zIndex: 1 }}
       >
-        <Card className={styles.card}>
-          <div className={styles.header}>
-            <div className={styles.iconWrapper}>
-              <BookRegular style={{ fontSize: '28px', color: 'white' }} />
+        <Card
+          style={{
+            padding: '40px 32px',
+            background: 'var(--bk-surface)',
+            border: '1px solid var(--bk-hairline-strong)',
+            borderRadius: 0,
+            position: 'relative',
+            boxShadow: 'var(--bk-shadow-3)',
+          }}
+        >
+          <span
+            aria-hidden
+            style={{
+              position: 'absolute',
+              top: 0,
+              left: 0,
+              width: 16,
+              height: 16,
+              background: libraryAccents.lime,
+            }}
+          />
+          <span
+            aria-hidden
+            style={{
+              position: 'absolute',
+              top: 0,
+              right: 0,
+              width: 16,
+              height: 16,
+              borderTop: '1px solid var(--bk-hairline-strong)',
+              borderRight: '1px solid var(--bk-hairline-strong)',
+            }}
+          />
+          <div
+            style={{
+              display: 'flex',
+              flexDirection: 'column',
+              alignItems: 'center',
+              marginBottom: 32,
+              gap: 12,
+              textAlign: 'center',
+            }}
+          >
+            <div
+              style={{
+                width: 56,
+                height: 56,
+                background: libraryAccents.lime,
+                color: libraryAccents.ink,
+                display: 'grid',
+                placeItems: 'center',
+                position: 'relative',
+              }}
+            >
+              <span
+                aria-hidden
+                style={{
+                  position: 'absolute',
+                  inset: 4,
+                  border: '1px solid currentColor',
+                }}
+              />
+              <BookRegular style={{ fontSize: 24, color: libraryAccents.ink }} />
             </div>
             <div>
-              <Text weight="bold" size={500} block>
-                Biblioteca Casa de la Cultura de Minas
+              <Text
+                weight="bold"
+                size={500}
+                block
+                style={{ fontFamily: 'var(--bk-font-display)', letterSpacing: '0.04em', textTransform: 'uppercase' }}
+              >
+                Biblioteca Casa de la Cultura
               </Text>
-              <Text className={styles.subtitle} block>
-                Panel de funcionarios · Intendencia Departamental de Lavalleja
+              <Text
+                block
+                style={{
+                  color: 'var(--bk-text-3)',
+                  fontSize: 11,
+                  fontFamily: 'var(--bk-font-mono)',
+                  letterSpacing: '0.18em',
+                  textTransform: 'uppercase',
+                  marginTop: 6,
+                }}
+              >
+                Panel · Intendencia de Lavalleja
               </Text>
             </div>
           </div>
 
-          {errorMsg && (
-            <MessageBar intent="error" style={{ marginBottom: '16px' }}>
+          {errorMsg ? (
+            <MessageBar intent="error" style={{ marginBottom: 16, borderRadius: 0 }}>
               <MessageBarBody>{errorMsg}</MessageBarBody>
             </MessageBar>
-          )}
+          ) : null}
 
-          <form className={styles.form} onSubmit={handleSubmit(onSubmit)}>
+          <form
+            onSubmit={handleSubmit(onSubmit)}
+            style={{ display: 'flex', flexDirection: 'column', gap: 16 }}
+          >
             <Field
               label="Email"
               validationMessage={errors.email?.message}
@@ -183,12 +246,37 @@ export function LoginPage() {
               appearance="primary"
               type="submit"
               disabled={mutation.isPending}
-              style={{ marginTop: '8px', height: '38px' }}
+              style={{
+                marginTop: 8,
+                height: 44,
+                borderRadius: 0,
+                background: libraryAccents.lime,
+                color: libraryAccents.ink,
+                border: `1px solid ${libraryAccents.lime}`,
+                fontWeight: 600,
+                letterSpacing: '0.12em',
+                textTransform: 'uppercase',
+              }}
             >
               {mutation.isPending ? 'Verificando...' : 'Iniciar sesión'}
             </Button>
           </form>
         </Card>
+
+        <Text
+          block
+          align="center"
+          style={{
+            color: 'var(--bk-text-3)',
+            fontSize: 11,
+            fontFamily: 'var(--bk-font-mono)',
+            letterSpacing: '0.18em',
+            textTransform: 'uppercase',
+            marginTop: 24,
+          }}
+        >
+          Acceso restringido · personal autorizado
+        </Text>
       </motion.div>
     </div>
   );

@@ -18,14 +18,22 @@ interface BookSearchFiltersProps {
 
 export function BookSearchFilters(props: BookSearchFiltersProps) {
   return (
-    <aside className="filters-panel form-card" aria-label="Filtros del catálogo">
+    <aside className="filters-panel" aria-label="Filtros del catálogo">
+      <span className="filters-panel__title">Filtros</span>
       <Field label="Buscar">
-        <Input contentBefore={<SearchRegular />} value={props.query} onChange={(_, data) => props.onQueryChange(data.value)} placeholder="Título, autor, ISBN" />
+        <Input
+          contentBefore={<SearchRegular />}
+          value={props.query}
+          onChange={(_, data) => props.onQueryChange(data.value)}
+          placeholder="Título, autor, ISBN"
+        />
       </Field>
       <Field label="Categoría">
         <Select value={props.category} onChange={(_, data) => props.onCategoryChange(data.value)}>
           <option value="">Todas</option>
-          {props.categories.map((category) => <option key={category.id} value={category.slug}>{category.name}</option>)}
+          {props.categories.map((category) => (
+            <option key={category.id} value={category.slug}>{category.name}</option>
+          ))}
         </Select>
       </Field>
       <Field label="Disponibilidad">
@@ -43,7 +51,13 @@ export function BookSearchFilters(props: BookSearchFiltersProps) {
           <option value="newest">Novedades</option>
         </Select>
       </Field>
-      <Button appearance="secondary" onClick={props.onReset}>Limpiar filtros</Button>
+      <Button
+        appearance="subtle"
+        onClick={props.onReset}
+        style={{ borderRadius: 0, border: '1px solid var(--bk-hairline-strong)' }}
+      >
+        Limpiar filtros
+      </Button>
     </aside>
   );
 }

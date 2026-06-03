@@ -1,0 +1,113 @@
+/*
+ * tokens.css
+ * Design tokens globales del sistema visual de la Biblioteca.
+ * Se montan sobre :root y pueden ser sobrescritos por modo.
+ */
+
+:root {
+  /* Color · base */
+  --bk-ink: #0a0a0b;
+  --bk-coal: #111114;
+  --bk-coal-2: #16161a;
+  --bk-surface: #131316;
+  --bk-surface-2: #1a1a20;
+  --bk-surface-3: #23232a;
+  --bk-elevated: #1d1d23;
+
+  /* Color · líneas y bordes */
+  --bk-hairline: rgba(255, 255, 255, 0.08);
+  --bk-hairline-strong: rgba(255, 255, 255, 0.18);
+  --bk-hairline-soft: rgba(255, 255, 255, 0.04);
+
+  /* Color · texto */
+  --bk-text: #f4f4f5;
+  --bk-text-2: #c8c8d0;
+  --bk-text-3: #8e8e98;
+  --bk-text-4: #5a5a63;
+  --bk-text-invert: #0a0a0b;
+
+  /* Acentos neón controlados */
+  --accent-lime: #c6ff3d;
+  --accent-lime-soft: rgba(198, 255, 61, 0.16);
+  --accent-cyan: #00e0ff;
+  --accent-cyan-soft: rgba(0, 224, 255, 0.14);
+  --accent-orange: #ff6b1a;
+  --accent-orange-soft: rgba(255, 107, 26, 0.18);
+  --accent-magenta: #ff2e8a;
+  --accent-magenta-soft: rgba(255, 46, 138, 0.16);
+  --accent-yellow: #ffd60a;
+  --accent-yellow-soft: rgba(255, 214, 10, 0.16);
+
+  /* Estados */
+  --bk-state-success: #4ade80;
+  --bk-state-warning: #facc15;
+  --bk-state-danger: #ef4444;
+  --bk-state-info: #38bdf8;
+
+  /* Tipografía */
+  --bk-font-display: 'Bebas Neue', 'Oswald', 'Anton', 'Archivo Black', 'Inter', system-ui, -apple-system, sans-serif;
+  --bk-font-sans: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+  --bk-font-mono: 'JetBrains Mono', 'IBM Plex Mono', ui-monospace, monospace;
+
+  /* Espaciado · escala 4px */
+  --bk-space-1: 4px;
+  --bk-space-2: 8px;
+  --bk-space-3: 12px;
+  --bk-space-4: 16px;
+  --bk-space-5: 20px;
+  --bk-space-6: 24px;
+  --bk-space-7: 32px;
+  --bk-space-8: 40px;
+  --bk-space-9: 56px;
+  --bk-space-10: 72px;
+  --bk-space-11: 96px;
+  --bk-space-12: 128px;
+
+  /* Radios · bordes geométricos */
+  --bk-radius-0: 0;
+  --bk-radius-1: 2px;
+  --bk-radius-2: 4px;
+  --bk-radius-3: 6px;
+  --bk-radius-4: 10px;
+  --bk-radius-pill: 999px;
+
+  /* Layout */
+  --bk-container: 1240px;
+  --bk-container-narrow: 880px;
+  --bk-nav-height: 64px;
+  --bk-admin-sidebar: 264px;
+  --bk-grid-unit: 8px;
+
+  /* Sombras · cinematográficas */
+  --bk-shadow-1: 0 1px 0 rgba(255, 255, 255, 0.04) inset, 0 1px 2px rgba(0, 0, 0, 0.4);
+  --bk-shadow-2: 0 8px 24px rgba(0, 0, 0, 0.35);
+  --bk-shadow-3: 0 24px 60px rgba(0, 0, 0, 0.5);
+  --bk-shadow-glow-lime: 0 0 0 1px rgba(198, 255, 61, 0.4), 0 8px 32px rgba(198, 255, 61, 0.12);
+  --bk-shadow-glow-cyan: 0 0 0 1px rgba(0, 224, 255, 0.4), 0 8px 32px rgba(0, 224, 255, 0.12);
+
+  /* Transiciones */
+  --bk-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --bk-dur-fast: 120ms;
+  --bk-dur-base: 200ms;
+  --bk-dur-slow: 360ms;
+}
+
+[data-theme='light'] {
+  --bk-ink: #fbf7ef;
+  --bk-coal: #f3eee2;
+  --bk-coal-2: #ece6d4;
+  --bk-surface: #ffffff;
+  --bk-surface-2: #f7f3e8;
+  --bk-surface-3: #efe9d8;
+  --bk-elevated: #ffffff;
+
+  --bk-hairline: rgba(0, 0, 0, 0.08);
+  --bk-hairline-strong: rgba(0, 0, 0, 0.18);
+  --bk-hairline-soft: rgba(0, 0, 0, 0.04);
+
+  --bk-text: #0a0a0b;
+  --bk-text-2: #3a3a40;
+  --bk-text-3: #6c6c74;
+  --bk-text-4: #9a9aa2;
+  --bk-text-invert: #ffffff;
+}

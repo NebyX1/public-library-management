@@ -1,28 +1,92 @@
 import { NavLink } from 'react-router-dom';
 import { BookRegular } from '@fluentui/react-icons';
+import { libraryAccents } from '../../styles/theme';
 
-const links = [
-  ['/admin/dashboard', 'Dashboard'],
-  ['/admin/libros', 'Libros'],
-  ['/admin/ejemplares', 'Ejemplares'],
-  ['/admin/ubicaciones', 'Ubicaciones'],
-  ['/admin/lectores', 'Lectores'],
-  ['/admin/prestamos', 'Préstamos'],
-  ['/admin/reservas', 'Reservas'],
-  ['/admin/actividades', 'Actividades'],
-  ['/admin/configuracion', 'Configuración'],
+interface NavLinkDef {
+  to: string;
+  label: string;
+  accent: keyof typeof libraryAccents;
+}
+
+const sections: { title: string; links: NavLinkDef[] }[] = [
+  {
+    title: 'Resumen',
+    links: [{ to: '/admin/dashboard', label: 'Dashboard', accent: 'lime' }],
+  },
+  {
+    title: 'Catálogo',
+    links: [
+      { to: '/admin/libros', label: 'Libros', accent: 'lime' },
+      { to: '/admin/ejemplares', label: 'Ejemplares', accent: 'cyan' },
+      { to: '/admin/ubicaciones', label: 'Ubicaciones', accent: 'orange' },
+    ],
+  },
+  {
+    title: 'Personas',
+    links: [
+      { to: '/admin/lectores', label: 'Lectores', accent: 'cyan' },
+    ],
+  },
+  {
+    title: 'Circulación',
+    links: [
+      { to: '/admin/prestamos', label: 'Préstamos', accent: 'magenta' },
+      { to: '/admin/reservas', label: 'Reservas', accent: 'yellow' },
+    ],
+  },
+  {
+    title: 'Cultura',
+    links: [
+      { to: '/admin/actividades', label: 'Actividades', accent: 'magenta' },
+    ],
+  },
+  {
+    title: 'Sistema',
+    links: [
+      { to: '/admin/configuracion', label: 'Configuración', accent: 'cyan' },
+    ],
+  },
 ];
 
 export function AdminSidebar() {
   return (
     <aside className="admin-sidebar">
-      <div className="brand-mark">
-        <span className="brand-mark__icon" style={{ background: '#f4d8a7', color: '#173f36' }}><BookRegular /></span>
-        <span><strong style={{ color: '#fff8e9' }}>Biblioteca Minas</strong><span>Panel funcionario</span></span>
-      </div>
+      <NavLink to="/admin/dashboard" className="admin-sidebar__brand" aria-label="Ir al dashboard">
+        <span className="admin-sidebar__brand-mark" aria-hidden>
+          <BookRegular fontSize={20} />
+        </span>
+        <span className="admin-sidebar__brand-text">
+          <strong>Biblioteca · Minas</strong>
+          <span>Panel funcionario</span>
+        </span>
+      </NavLink>
+
       <nav aria-label="Navegación administrativa">
-        {links.map(([to, label]) => <NavLink key={to} to={to}>{label}</NavLink>)}
+        {sections.map((section) => (
+          <div key={section.title} style={{ display: 'contents' }}>
+            <span className="admin-sidebar__section">{section.title}</span>
+            <ul className="admin-sidebar__nav">
+              {section.links.map((link) => (
+                <li key={link.to}>
+                  <NavLink
+                    to={link.to}
+                    className={({ isActive }) =>
+                      `admin-sidebar__link ${isActive ? 'is-active' : ''}`
+                    }
+                    style={{ ['--link-accent' as string]: libraryAccents[link.accent] }}
+                  >
+                    {link.label}
+                  </NavLink>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
       </nav>
+
+      <div className="admin-sidebar__footer">
+        v1.0 · Plataforma cultural
+      </div>
     </aside>
   );
 }

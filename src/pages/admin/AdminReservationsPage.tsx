@@ -23,7 +23,15 @@ export function AdminReservationsPage() {
 
   return (
     <>
-      <div className="admin-page-header"><div><h1>Reservas</h1><p>Solicitudes pendientes, aprobación, cancelación y cola por libro.</p></div></div>
+      <header className="admin-page-header">
+        <div>
+          <span className="section-heading__kicker" style={{ color: 'var(--accent-yellow)' }}>
+            Lista de espera
+          </span>
+          <h1 style={{ marginTop: 4 }}>Reservas</h1>
+          <p>Solicitudes pendientes, aprobación, cancelación y cola por libro.</p>
+        </div>
+      </header>
       <form className="form-card form-grid" onSubmit={handleSubmit((values) => createMutation.mutate(values))}>
         <div className="full"><h2>Crear reserva</h2></div>
         <Field label="Lector"><Select {...register('reader_id')}><option value="">Seleccionar lector</option>{readersQuery.data?.items.map((reader) => <option key={reader.id} value={reader.id}>{reader.full_name}</option>)}</Select></Field>
@@ -31,12 +39,12 @@ export function AdminReservationsPage() {
         <Field className="full" label="Observaciones"><Textarea rows={3} {...register('notes')} /></Field>
         <Button className="full" appearance="primary" type="submit" icon={<AddRegular />}>Crear reserva</Button>
       </form>
-      <section className="panel-card" style={{ marginTop: 24 }}>
-        <h2 style={{ marginBottom: 12 }}>Gestión de reservas</h2>
+      <section className="card" style={{ marginTop: 24, border: '1px solid var(--bk-hairline)', background: 'var(--bk-surface)' }}>
+        <h2 style={{ fontSize: 22, marginBottom: 12 }}>Gestión de reservas</h2>
         {reservationsQuery.isLoading ? <LoadingState /> : reservationsQuery.isError ? <ErrorState onRetry={() => reservationsQuery.refetch()} /> : <DataTable items={reservationsQuery.data?.items ?? []} getRowKey={(reservation) => reservation.id} columns={[
           { key: 'book', header: 'Libro', render: (reservation) => reservation.book?.title ?? reservation.book_copy?.book?.title ?? '-' },
           { key: 'reader', header: 'Lector', render: (reservation) => reservation.reader?.full_name ?? '-' },
-          { key: 'priority', header: 'Prioridad', render: (reservation) => reservation.priority },
+          { key: 'priority', header: 'Prioridad', render: (reservation) => `#${reservation.priority}` },
           { key: 'deadline', header: 'Retiro hasta', render: (reservation) => formatShortDate(reservation.pickup_deadline) },
           { key: 'status', header: 'Estado', render: (reservation) => <AvailabilityBadge status={reservation.status} /> },
           { key: 'actions', header: 'Acciones', render: (reservation) => <div className="table-actions"><Button size="small" onClick={() => actionMutation.mutate({ id: reservation.id, action: 'approve' })}>Aprobar</Button><Button size="small" onClick={() => actionMutation.mutate({ id: reservation.id, action: 'cancel' })}>Cancelar</Button></div> },

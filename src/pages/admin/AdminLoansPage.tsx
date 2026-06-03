@@ -23,7 +23,15 @@ export function AdminLoansPage() {
 
   return (
     <>
-      <div className="admin-page-header"><div><h1>Préstamos</h1><p>Solicitudes, aprobaciones, renovaciones, devoluciones y vencimientos.</p></div></div>
+      <header className="admin-page-header">
+        <div>
+          <span className="section-heading__kicker" style={{ color: 'var(--accent-magenta)' }}>
+            Circulación
+          </span>
+          <h1 style={{ marginTop: 4 }}>Préstamos</h1>
+          <p>Solicitudes, aprobaciones, renovaciones, devoluciones y vencimientos.</p>
+        </div>
+      </header>
       <form className="form-card form-grid" onSubmit={handleSubmit((values) => createMutation.mutate(values))}>
         <div className="full"><h2>Crear solicitud administrativa</h2></div>
         <Field label="Lector"><Select {...register('reader_id')}><option value="">Seleccionar lector</option>{readersQuery.data?.items.map((reader) => <option key={reader.id} value={reader.id}>{reader.full_name}</option>)}</Select></Field>
@@ -31,10 +39,10 @@ export function AdminLoansPage() {
         <Field className="full" label="Observaciones"><Textarea rows={3} {...register('notes')} /></Field>
         <Button className="full" appearance="primary" type="submit" icon={<AddRegular />}>Crear solicitud</Button>
       </form>
-      <section className="panel-card" style={{ marginTop: 24 }}>
-        <h2 style={{ marginBottom: 12 }}>Gestión de préstamos</h2>
+      <section className="card" style={{ marginTop: 24, border: '1px solid var(--bk-hairline)', background: 'var(--bk-surface)' }}>
+        <h2 style={{ fontSize: 22, marginBottom: 12 }}>Gestión de préstamos</h2>
         {loansQuery.isLoading ? <LoadingState /> : loansQuery.isError ? <ErrorState onRetry={() => loansQuery.refetch()} /> : <DataTable items={loansQuery.data?.items ?? []} getRowKey={(loan) => loan.id} columns={[
-          { key: 'book', header: 'Libro', render: (loan) => <><strong>{loan.book_copy?.book?.title ?? '-'}</strong><p>{loan.book_copy?.inventory_code}</p></> },
+          { key: 'book', header: 'Libro', render: (loan) => <><strong>{loan.book_copy?.book?.title ?? '-'}</strong><p style={{ color: 'var(--bk-text-3)', fontSize: 12, marginTop: 4 }}>{loan.book_copy?.inventory_code}</p></> },
           { key: 'reader', header: 'Lector', render: (loan) => loan.reader?.full_name ?? '-' },
           { key: 'due', header: 'Vencimiento', render: (loan) => formatShortDate(loan.due_at) },
           { key: 'status', header: 'Estado', render: (loan) => <AvailabilityBadge status={loan.status} /> },

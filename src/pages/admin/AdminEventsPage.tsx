@@ -37,7 +37,15 @@ export function AdminEventsPage() {
 
   return (
     <>
-      <div className="admin-page-header"><div><h1>Actividades culturales</h1><p>Eventos publicados, cupos, inscripción, público objetivo y ubicación.</p></div></div>
+      <header className="admin-page-header">
+        <div>
+          <span className="section-heading__kicker" style={{ color: 'var(--accent-magenta)' }}>
+            Cultura
+          </span>
+          <h1 style={{ marginTop: 4 }}>Actividades culturales</h1>
+          <p>Eventos publicados, cupos, inscripción, público objetivo y ubicación.</p>
+        </div>
+      </header>
       <form className="form-card form-grid" onSubmit={handleSubmit((values) => saveMutation.mutate(values))}>
         <div className="full"><h2>{editing ? 'Editar actividad' : 'Crear actividad'}</h2></div>
         <Field className="full" label="Título"><Input {...register('title')} /></Field>
@@ -53,10 +61,10 @@ export function AdminEventsPage() {
         <Field className="full" label="Imagen destacada"><Input {...register('image_url')} /></Field>
         <div className="full" style={{ display: 'flex', gap: 8 }}><Button appearance="primary" type="submit" icon={<AddRegular />}>{editing ? 'Guardar cambios' : 'Crear actividad'}</Button>{editing ? <Button type="button" onClick={() => setEditing(null)}>Cancelar</Button> : null}</div>
       </form>
-      <section className="panel-card" style={{ marginTop: 24 }}>
-        <h2 style={{ marginBottom: 12 }}>Agenda cultural</h2>
+      <section className="card" style={{ marginTop: 24, border: '1px solid var(--bk-hairline)', background: 'var(--bk-surface)' }}>
+        <h2 style={{ fontSize: 22, marginBottom: 12 }}>Agenda cultural</h2>
         {eventsQuery.isLoading ? <LoadingState /> : eventsQuery.isError ? <ErrorState onRetry={() => eventsQuery.refetch()} /> : <DataTable items={eventsQuery.data?.items ?? []} getRowKey={(event) => event.id} columns={[
-          { key: 'title', header: 'Actividad', render: (event) => <><strong>{event.title}</strong><p>{event.location?.name ?? '-'}</p></> },
+          { key: 'title', header: 'Actividad', render: (event) => <><strong>{event.title}</strong><p style={{ color: 'var(--bk-text-3)', fontSize: 12, marginTop: 4 }}>{event.location?.name ?? '-'}</p></> },
           { key: 'date', header: 'Fecha', render: (event) => `${formatDate(event.date)} ${formatTime(event.time)}` },
           { key: 'type', header: 'Tipo', render: (event) => event.event_type },
           { key: 'status', header: 'Estado', render: (event) => <AvailabilityBadge status={event.status ?? 'proximo'} /> },

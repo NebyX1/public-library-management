@@ -63,7 +63,15 @@ export function AdminBookCopiesPage() {
 
   return (
     <>
-      <div className="admin-page-header"><div><h1>Ejemplares físicos</h1><p>Copias concretas, inventario, ubicación, estado físico y disponibilidad.</p></div></div>
+      <header className="admin-page-header">
+        <div>
+          <span className="section-heading__kicker" style={{ color: 'var(--accent-cyan)' }}>
+            Inventario
+          </span>
+          <h1 style={{ marginTop: 4 }}>Ejemplares físicos</h1>
+          <p>Copias concretas, inventario, ubicación, estado físico y disponibilidad.</p>
+        </div>
+      </header>
       <form className="form-card form-grid" onSubmit={handleSubmit((values) => saveMutation.mutate(values))}>
         <div className="full"><h2>{editing ? 'Editar ejemplar' : 'Crear ejemplar'}</h2></div>
         <Field label="Libro"><Select {...register('book_id')}><option value="">Seleccionar libro</option>{booksQuery.data?.items.map((book) => <option key={book.id} value={book.id}>{book.title}</option>)}</Select></Field>
@@ -79,10 +87,10 @@ export function AdminBookCopiesPage() {
         <Field className="full" label="Observaciones"><Textarea rows={3} {...register('notes')} /></Field>
         <div className="full" style={{ display: 'flex', gap: 8 }}><Button appearance="primary" type="submit" icon={<AddRegular />}>{editing ? 'Guardar cambios' : 'Crear ejemplar'}</Button>{editing ? <Button type="button" onClick={() => setEditing(null)}>Cancelar</Button> : null}</div>
       </form>
-      <section className="panel-card" style={{ marginTop: 24 }}>
-        <h2 style={{ marginBottom: 12 }}>Inventario</h2>
+      <section className="card" style={{ marginTop: 24, border: '1px solid var(--bk-hairline)', background: 'var(--bk-surface)' }}>
+        <h2 style={{ fontSize: 22, marginBottom: 12 }}>Inventario</h2>
         {copiesQuery.isLoading ? <LoadingState /> : copiesQuery.isError ? <ErrorState onRetry={() => copiesQuery.refetch()} /> : <DataTable items={copiesQuery.data?.items ?? []} getRowKey={(copy) => copy.id} columns={[
-          { key: 'code', header: 'Código', render: (copy) => <><strong>{copy.inventory_code}</strong><p>{copy.internal_id}</p></> },
+          { key: 'code', header: 'Código', render: (copy) => <><strong>{copy.inventory_code}</strong><p style={{ color: 'var(--bk-text-3)', fontSize: 12, marginTop: 4 }}>{copy.internal_id}</p></> },
           { key: 'book', header: 'Libro', render: (copy) => copy.book?.title ?? '-' },
           { key: 'location', header: 'Ubicación', render: (copy) => copy.location?.name ?? '-' },
           { key: 'status', header: 'Estado', render: (copy) => <AvailabilityBadge status={copy.availability_status} /> },
